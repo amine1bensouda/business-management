@@ -1,0 +1,135 @@
+/* Corrections de contraste pour éviter le texte blanc sur blanc */
+
+/* Badges avec contraste amélioré */
+.badge.bg-success {
+    background-color: #28a745 !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #000000 !important;
+}
+
+.badge.bg-info {
+    background-color: #17a2b8 !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-primary {
+    background-color: #007bff !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-danger {
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-secondary {
+    background-color: #6c757d !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-dark {
+    background-color: #343a40 !important;
+    color: #ffffff !important;
+}
+
+/* Texte sur fond clair */
+.text-muted {
+    color: #6c757d !important;
+}
+
+/* Lignes de tableau avec contraste */
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.table tbody tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+/* Boutons avec contraste */
+.btn-outline-primary {
+    color: #007bff;
+    border-color: #007bff;
+}
+
+.btn-outline-primary:hover {
+    background-color: #007bff;
+    color: #ffffff;
+}
+
+.btn-outline-warning {
+    color: #ffc107;
+    border-color: #ffc107;
+}
+
+.btn-outline-warning:hover {
+    background-color: #ffc107;
+    color: #000000;
+}
+
+.btn-outline-danger {
+    color: #dc3545;
+    border-color: #dc3545;
+}
+
+.btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+/* Statuts spécifiques */
+.status-delivered {
+    background-color: #28a745 !important;
+    color: #ffffff !important;
+}
+
+.status-pending {
+    background-color: #ffc107 !important;
+    color: #000000 !important;
+}
+
+.status-in-transit {
+    background-color: #17a2b8 !important;
+    color: #ffffff !important;
+}
+
+.status-failed {
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+}
+
+.status-returned {
+    background-color: #6c757d !important;
+    color: #ffffff !important;
+}
+
+/* Amélioration des liens */
+a.text-primary {
+    color: #007bff !important;
+}
+
+a.text-primary:hover {
+    color: #0056b3 !important;
+    text-decoration: underline;
+}
+
+/* Amélioration des dates */
+.badge.bg-primary.text-white {
+    background-color: #007bff !important;
+    color: #ffffff !important;
+}
+
+/* Amélioration des numéros de suivi */
+.tracking-number {
+    color: #007bff !important;
+    font-weight: 500;
+}
+
+.tracking-number:hover {
+    color: #0056b3 !important;
+    text-decoration: underline;
+}

@@ -1,0 +1,281 @@
+@extends('layouts.app')
+
+@section('title', 'Nouveau Devis')
+
+@section('content')
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-plus mr-2"></i>
+                        Nouveau Devis
+                    </h3>
+                    <div class="card-tools">
+                        <a href="{{ route('quotes.index') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left mr-1"></i>
+                            Retour
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form action="{{ route('quotes.store') }}" method="POST" id="quoteForm">
+                        @csrf
+                        
+                        <div class="row">
+                            <!-- Informations de base -->
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Informations du devis</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label for="client_id" class="form-label">Client <span class="text-danger">*</span></label>
+                                            <select class="form-select @error('client_id') is-invalid @enderror" id="client_id" name="client_id" required>
+                                                <option value="">Sélectionner un client</option>
+                                                @foreach($clients as $client)
+                                                    <option value="{{ $client->id }}" {{ old('client_id') == $client->id ? 'selected' : '' }}>
+                                                        {{ $client->name }} ({{ $client->email }})
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            @error('client_id')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="quote_date" class="form-label">Date du devis</label>
+                                                    <input type="date" class="form-control @error('quote_date') is-invalid @enderror" 
+                                                           id="quote_date" name="quote_date" value="{{ old('quote_date', date('Y-m-d')) }}">
+                                                    @error('quote_date')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="validity_date" class="form-label">Date de validité</label>
+                                                    <input type="date" class="form-control @error('validity_date') is-invalid @enderror" 
+                                                           id="validity_date" name="validity_date" 
+                                                           value="{{ old('validity_date', date('Y-m-d', strtotime('+30 days'))) }}">
+                                                    @error('validity_date')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="notes" class="form-label">Notes</label>
+                                            <textarea class="form-control @error('notes') is-invalid @enderror" 
+                                                      id="notes" name="notes" rows="3">{{ old('notes') }}</textarea>
+                                            @error('notes')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="terms" class="form-label">Conditions</label>
+                                            <textarea class="form-control @error('terms') is-invalid @enderror" 
+                                                      id="terms" name="terms" rows="3">{{ old('terms') }}</textarea>
+                                            @error('terms')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Résumé -->
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Résumé du devis</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row text-center">
+                                            <div class="col-6">
+                                                <h4 class="text-primary" id="subtotal-display">{{ money(0) }}</h4>
+                                                <p class="text-muted mb-0">Sous-total HT</p>
+                                            </div>
+                                            <div class="col-6">
+                                                <h4 class="text-info" id="vat-display">{{ money(0) }}</h4>
+                                                <p class="text-muted mb-0">TVA</p>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="row text-center">
+                                            <div class="col-12">
+                                                <h3 class="text-success" id="total-display">{{ money(0) }}</h3>
+                                                <p class="text-muted mb-0">Total TTC</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Articles -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Articles du devis</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="items-container">
+                                            <div class="item-row row mb-3">
+                                                <div class="col-md-4">
+                                                    <label class="form-label">Produit</label>
+                                                    <select class="form-select product-select" name="items[0][product_id]" required>
+                                                        <option value="">Sélectionner un produit</option>
+                                                        @foreach($products as $product)
+                                                            <option value="{{ $product->id }}" data-price="{{ $product->price }}">
+                                                                {{ $product->name }} - {{ money($product->price) }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Quantité</label>
+                                                    <input type="number" class="form-control quantity-input" name="items[0][quantity]" 
+                                                           min="1" value="1" required>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Prix unitaire</label>
+                                                    <input type="number" class="form-control price-input" name="items[0][unit_price]" 
+                                                           step="0.01" min="0" required>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Total</label>
+                                                    <input type="number" class="form-control total-input" readonly>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">&nbsp;</label>
+                                                    <button type="button" class="btn btn-danger btn-sm w-100 remove-item" style="display: none;">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <button type="button" class="btn btn-success" id="add-item">
+                                            <i class="fas fa-plus mr-1"></i>
+                                            Ajouter un article
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end">
+                                    <a href="{{ route('quotes.index') }}" class="btn btn-secondary me-2">
+                                        <i class="fas fa-times mr-1"></i>
+                                        Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save mr-1"></i>
+                                        Créer le Devis
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let itemIndex = 0;
+
+// Ajouter un article
+document.getElementById('add-item').addEventListener('click', function() {
+    itemIndex++;
+    const container = document.getElementById('items-container');
+    const newItem = document.querySelector('.item-row').cloneNode(true);
+    
+    // Mettre à jour les noms des champs
+    newItem.querySelectorAll('select, input').forEach(field => {
+        if (field.name) {
+            field.name = field.name.replace('[0]', `[${itemIndex}]`);
+        }
+    });
+    
+    // Réinitialiser les valeurs
+    newItem.querySelector('.product-select').value = '';
+    newItem.querySelector('.quantity-input').value = 1;
+    newItem.querySelector('.price-input').value = '';
+    newItem.querySelector('.total-input').value = '';
+    
+    // Afficher le bouton supprimer
+    newItem.querySelector('.remove-item').style.display = 'block';
+    
+    container.appendChild(newItem);
+    
+    // Ajouter l'événement de suppression
+    newItem.querySelector('.remove-item').addEventListener('click', function() {
+        newItem.remove();
+        calculateTotals();
+    });
+});
+
+// Gestion des événements
+document.addEventListener('change', function(e) {
+    if (e.target.classList.contains('product-select')) {
+        const price = e.target.selectedOptions[0]?.dataset.price || 0;
+        const priceInput = e.target.closest('.item-row').querySelector('.price-input');
+        priceInput.value = price;
+        calculateItemTotal(e.target.closest('.item-row'));
+    }
+    
+    if (e.target.classList.contains('quantity-input') || e.target.classList.contains('price-input')) {
+        calculateItemTotal(e.target.closest('.item-row'));
+    }
+});
+
+// Calculer le total d'un article
+function calculateItemTotal(itemRow) {
+    const quantity = parseFloat(itemRow.querySelector('.quantity-input').value) || 0;
+    const price = parseFloat(itemRow.querySelector('.price-input').value) || 0;
+    const total = quantity * price;
+    
+    itemRow.querySelector('.total-input').value = total.toFixed(2);
+    calculateTotals();
+}
+
+// Calculer les totaux
+function calculateTotals() {
+    let subtotal = 0;
+    
+    document.querySelectorAll('.total-input').forEach(input => {
+        subtotal += parseFloat(input.value) || 0;
+    });
+    
+    const vatRate = 20; // Taux de TVA fixe à 20%
+    const vatAmount = (subtotal * vatRate) / 100;
+    const total = subtotal + vatAmount;
+    
+    document.getElementById('subtotal-display').textContent = subtotal.toFixed(2) + ' MAD';
+    document.getElementById('vat-display').textContent = vatAmount.toFixed(2) + ' MAD';
+    document.getElementById('total-display').textContent = total.toFixed(2) + ' MAD';
+}
+
+// Initialiser le premier article
+document.addEventListener('DOMContentLoaded', function() {
+    calculateTotals();
+});
+</script>
+@endsection
+
+
+
